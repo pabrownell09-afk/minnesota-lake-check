@@ -1,0 +1,68 @@
+{
+ "updated": "2026-12-28T19:50:56.053Z",
+ "status": {
+  "youtube": {
+   "ok": false,
+   "error": "no key set"
+  },
+  "mille": {
+   "ok": true,
+   "n": 2,
+   "at": "2026-12-28T19:50:56.053Z"
+  },
+  "ely": {
+   "ok": true,
+   "n": 2,
+   "at": "2026-12-28T19:50:56.053Z"
+  }
+ },
+ "bites": [
+  {
+   "src": "mille",
+   "lake": "48000200",
+   "d": "2026-12-28",
+   "by": "Fishing Mille Lacs",
+   "u": "https://www.fishingmillelacs.com/ice-report/",
+   "q": [
+    "Castles Resort (Dec. 28) says walleyes are on the first break in Isle Bay, 14 to 15 feet, at dawn (7:15 to 9 a.m.) and dusk (3:45 to 5:30 p.m.), with jumbo perch on the bay weedlines between, on a small gold tungsten jig."
+   ]
+  },
+  {
+   "src": "mille",
+   "lake": "48000200",
+   "d": "2026-12-26",
+   "by": "Fishing Mille Lacs",
+   "u": "https://www.fishingmillelacs.com/ice-report/",
+   "q": [
+    "The Mille Lacs Angler (Dec. 26) says the best action for nice walleyes and perch came from about 14 to 18 feet.",
+    "Beachside Resort (Dec. 26) reports lots of 10-inch-plus perch, some 30-inch-plus northerns and a couple of walleye limits in the morning."
+   ]
+  },
+  {
+   "src": "ely",
+   "area": "ELY",
+   "d": "2026-12-23",
+   "by": "Arrowhead Outdoors, via Fishrapper",
+   "u": "https://fishrapper.com/ice_fishing_reports_minnesota_december_2026.html",
+   "q": [
+    "Use 1/16oz buckshot spoons, tipped with a minnow head or a small shiners sitting under a deadstick; this lure and bait combination have been accounting for the majority of walleye caught.",
+    "Small jigs tipped with spikes or wax worms have been the ticket for anglers.",
+    "Suckers under a tip up, remains the most popular choice."
+   ]
+  },
+  {
+   "src": "ely",
+   "area": "ELY",
+   "d": "2026-12-16",
+   "by": "Arrowhead Outdoors, via Fishrapper",
+   "u": "https://fishrapper.com/ice_fishing_reports_minnesota_december_2026.html",
+   "q": [
+    "Most anglers that caught walleyes said they saw walleye come in to jigging spoons, look, then slide over to hit the minnow on a tip up.",
+    "More often than not, anglers had to let the walleye chew on that minnow for a long time before setting the hook.",
+    "At both locations crappies were hitting small jigging spoons, small jigs in white, wonderbread and pink, tipped with waxies or crappie minnow.",
+    "Northern Pike anglers reported decent fishing this last weekend while setting out a spread of tip ups."
+   ]
+  }
+ ],
+ "videos": []
+}
