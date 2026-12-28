@@ -1,0 +1,99 @@
+// Gathers new bait reports and YouTube videos into data/feed.json. Runs on GitHub every 4 hours.
+// Each source fails on its own: old entries stay until they expire, and the error is recorded.
+import {mkdir, readFile, writeFile} from 'node:fs/promises';
+const OUT = new URL('./data/feed.json', import.meta.url), NOW = Date.now(), DAY = 864e5;
+const iso = d => new Date(d).toLocaleDateString('en-CA', {timeZone: 'America/Chicago'});
+const age = d => (Date.parse(iso(NOW)) - Date.parse(d)) / DAY;
+const MON = ['january','february','march','april','may','june','july','august','september','october','november','december'];
+const ENT = {amp:'&', lt:'<', gt:'>', quot:'"', nbsp:' ', rsquo:'’', lsquo:'‘', ldquo:'“', rdquo:'”', ndash:'–', mdash:'—', hellip:'…', frac12:'½', frac14:'¼'};
+const text = h => h.replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')
+  .replace(/&#(x?)([0-9a-f]+);/gi, (m, x, n) => { try { return String.fromCodePoint(parseInt(n, x ? 16 : 10)); } catch { return ' '; } })
+  .replace(/&(\w+);/g, (m, n) => ENT[n] ?? ' ').replace(/\s+/g, ' ').trim();
+async function page(u, headers = {}) {
+  const r = await fetch(u, {headers: {'User-Agent': 'MinnesotaLakeCheck/1.0', ...headers}, signal: AbortSignal.timeout(30000)});
+  if (!r.ok) { const e = Error(`HTTP ${r.status}`); e.status = r.status; throw e; }
+  return r.text();
+}
+// Dates like "Dec. 28" or "December 23, 2026". A date with no year is the most recent one.
+export function when(s, now = NOW) {
+  const m = s.match(/([A-Z][a-z]{2})[a-z]*\.? (\d{1,2})(?:, (20\d\d))?/); if (!m) return null;
+  const mo = MON.findIndex(x => x.startsWith(m[1].toLowerCase())); if (mo < 0) return null;
+  let y = m[3] ? +m[3] : new Date(now).getFullYear();
+  if (!m[3] && Date.UTC(y, mo, +m[2]) > now + 2 * DAY) y--;
+  return `${y}-${String(mo + 1).padStart(2, '0')}-${m[2].padStart(2, '0')}`;
+}
+const BAIT = /\b(spoons?|jigs?|jigging|minnows?|shiners?|fatheads?|chubs?|waxies?|wax ?worms?|spikes|eurolarvae|plastics|tip[- ]?ups?|rattle ?baits?|dead ?sticks?|crankbaits?|spinner rigs?|leech(?:es)?|crawlers?|herring|smelt|suckers?)\b/i;
+
+export function parseMilleLacs(html) {
+  const t = text(html), a = t.lastIndexOf("What's biting:"); if (a < 0) throw Error('no "What\'s biting" section');
+  const s = t.slice(a + 14, a + 2500).split(/This week last year|Rules this week/)[0].replace(/\s*\[\d+\]/g, '');
+  const out = {};
+  for (const x of s.split(/(?<=\.) (?=(?:The )?[A-Z][^.]{2,60}\([A-Z][a-z]{2})/)) {
+    const d = when((x.match(/\(([A-Z][a-z]{2}[^)]*)\)/) || [])[1] || ''); if (!d) continue;
+    (out[d] ??= []).push(x.trim().slice(0, 330));
+  }
+  if (!Object.keys(out).length) throw Error('no dated reports found');
+  return Object.entries(out).map(([d, q]) => ({src: 'mille', lake: '48000200', d, by: 'Fishing Mille Lacs', u: 'https://www.fishingmillelacs.com/ice-report/', q: q.slice(0, 4)}));
+}
+export function parseArrowhead(html, u) {
+  const t = text(html), out = [], re = /Arrowhead Outdoors Fishing Report ([A-Z][a-z]+ \d{1,2}, 20\d\d)/g;
+  for (let m; (m = re.exec(t));) {
+    const b = t.slice(re.lastIndex).split(/— Arrowhead Outdoors/)[0].slice(0, 3500);
+    const q = b.split(/(?<=[.!?]) (?=[A-Z])/).filter(x => BAIT.test(x) && x.length > 30 && x.length < 330).map(x => x.replace(/["”\s]+$/, '')).slice(0, 4);
+    if (q.length) out.push({src: 'ely', area: 'ELY', d: when(m[1]), by: 'Arrowhead Outdoors, via Fishrapper', u, q});
+  }
+  return out;
+}
+async function arrowhead() {
+  const home = await page('https://fishrapper.com/'), d = new Date(iso(NOW) + 'T12:00:00Z'), p = new Date(d); p.setUTCDate(0);
+  const want = [d, p].map(x => `${MON[x.getUTCMonth()]}_${x.getUTCFullYear()}`), urls = new Set();
+  for (const w of want) {
+    for (const m of home.matchAll(new RegExp(`href="(?:https?://(?:www\\.)?fishrapper\\.com/|/)?([\\w-]*report[\\w-]*_${w}\\.html)`, 'gi'))) urls.add(m[1]);
+    urls.add(`ice_fishing_reports_minnesota_${w}.html`); urls.add(`fishing_report_minnesota_${w}.html`);
+  }
+  const out = []; let ok = 0;
+  for (const f of urls) { const u = 'https://fishrapper.com/' + f; try { out.push(...parseArrowhead(await page(u), u)); ok++; } catch (e) { if (e.status !== 404) throw e; } }
+  if (!ok) throw Error('monthly report page not found');
+  return out;
+}
+/* YouTube, through Google's official API. 12 searches a run, 6 runs a day: under the free 100. */
+export const LAKES = [['04003501','Upper Red Lake',/\bred lake\b/i],['48000200','Mille Lacs',/mille lacs/i],['39000200','Lake of the Woods',/lake of the woods/i],['11020300','Leech Lake',/leech lake/i],['11014700','Lake Winnibigoshish',/winnibigoshish|lake winnie/i],['27013300','Lake Minnetonka',/minnetonka/i],['69037800','Lake Vermilion',/lake vermill?ion/i],['11030500','Gull Lake',/gull lake/i],['04013000','Lake Bemidji',/lake bemidji/i],['04003000','Cass Lake',/cass lake/i],['31053200','Pokegama Lake',/pokegama/i],['69069400','Rainy Lake',/rainy lake/i],['69084500','Lake Kabetogama',/kabetogama/i],['82016700','White Bear Lake',/white bear lake/i],['56024200','Otter Tail Lake',/otter ?tail lake/i],['03038100','Detroit Lake',/detroit lakes?\b/i],['21005700','Lake Carlos',/lake carlos/i],['34007900','Green Lake',/green lake/i],['49007900','Lake Alexander',/lake alexander/i],['18037200','North Long Lake',/north long lake/i]];
+const FISH = /fish|ice|walleye|crappie|bluegill|panfish|perch|pike|musk(?:y|ie)|bass|trout|eelpout|burbot/i, STATE = /minnesota|\bMN\b|mille lacs|lake of the woods/i;
+export function pickVideos(items, lake) {
+  return items.filter(x => /^[\w-]{11}$/.test(x.id?.videoId || '')).map(x => ({id: x.id.videoId, d: iso(Date.parse(x.snippet.publishedAt)), h: text(x.snippet.title).slice(0, 140), by: text(x.snippet.channelTitle).slice(0, 60), x: text(x.snippet.description || '')}))
+    .filter(v => FISH.test(v.h + v.x) && STATE.test(v.h + ' ' + v.x + ' ' + v.by) && (!lake || lake[2].test(v.h + ' ' + v.x)))
+    .map(({x, ...v}) => { const l = lake || LAKES.find(k => k[2].test(v.h)); return l ? {...v, lake: l[0]} : v; });
+}
+async function youtube(key) {
+  const ice = [10, 11, 12, 1, 2, 3, 4].includes(+iso(NOW).slice(5, 7)) ? 'ice fishing' : 'fishing', run = Math.floor(NOW / (4 * 36e5));
+  const jobs = [[`Minnesota ${ice}`], [`Minnesota ${ice} report`]];
+  for (const l of LAKES.slice(0, 3)) jobs.push([`"${l[1]}" ${ice}`, l]);
+  const rest = LAKES.slice(3); for (let i = 0; i < 7; i++) { const l = rest[(run * 7 + i) % rest.length]; jobs.push([`"${l[1]}" Minnesota ${ice}`, l]); }
+  const out = [];
+  for (const [q, lake] of jobs) {
+    const u = 'https://www.googleapis.com/youtube/v3/search?' + new URLSearchParams({part: 'snippet', type: 'video', order: 'date', maxResults: 25, regionCode: 'US', publishedAfter: new Date(NOW - 28 * DAY).toISOString().slice(0, 19) + 'Z', q});
+    const r = await fetch(u, {headers: {'X-Goog-Api-Key': key}, signal: AbortSignal.timeout(30000)}), j = await r.json();
+    if (j.error) { if (out.length) break; throw Error(j.error.message.slice(0, 160)); }
+    out.push(...pickVideos(j.items || [], lake));
+  }
+  return out;
+}
+export function merge(old, bites, videos) {
+  const B = {}, V = {};
+  for (const b of [...(old.bites || []), ...bites]) B[b.src + b.d] = b;
+  for (const v of [...(old.videos || []), ...videos]) V[v.id] = {...V[v.id], ...v};
+  const byDate = (a, b) => a.d < b.d ? 1 : -1, live = n => x => x.d && age(x.d) >= 0 && age(x.d) <= n;
+  return {bites: Object.values(B).filter(live(45)).sort(byDate), videos: Object.values(V).filter(live(28)).sort(byDate).slice(0, 250)};
+}
+export async function run() {
+  let old = {}; try { old = JSON.parse(await readFile(OUT, 'utf8')); } catch {}
+  const key = (process.env.YOUTUBE_KEY || '').trim(), status = {}, got = {};
+  const jobs = {mille: async () => parseMilleLacs(await page('https://www.fishingmillelacs.com/ice-report/')), ely: arrowhead, youtube: async () => { if (!key) throw Error('no key set'); return youtube(key); }};
+  await Promise.all(Object.entries(jobs).map(async ([k, f]) => { try { got[k] = await f(); status[k] = {ok: true, n: got[k].length, at: new Date(NOW).toISOString()}; } catch (e) { got[k] = []; status[k] = {...old.status?.[k], ok: false, error: String(e.message)}; } }));
+  const feed = {updated: new Date(NOW).toISOString(), status, ...merge(old, [...got.mille, ...got.ely], got.youtube)};
+  await mkdir(new URL('./data/', import.meta.url), {recursive: true});
+  await writeFile(OUT, JSON.stringify(feed, null, 1) + '\n');
+  console.log(JSON.stringify(status, null, 1), feed.bites.length + ' reports, ' + feed.videos.length + ' videos');
+  if (!status.mille.ok && !status.ely.ok) process.exitCode = 1;
+}
+if (process.argv[1] && import.meta.url.endsWith(encodeURI(process.argv[1].split('/').pop()))) await run();
