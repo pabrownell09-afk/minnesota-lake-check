@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29T02:00:27.491Z",
+ "updated": "2026-12-29T02:25:23.121Z",
  "status": {
   "youtube": {
    "ok": false,
@@ -8,17 +8,17 @@
   "mille": {
    "ok": true,
    "n": 2,
-   "at": "2026-12-29T02:00:27.491Z"
+   "at": "2026-12-29T02:25:23.121Z"
   },
   "ely": {
    "ok": true,
-   "n": 2,
-   "at": "2026-12-29T02:00:27.491Z"
+   "n": 3,
+   "at": "2026-12-29T02:25:23.121Z"
   },
   "detroit": {
    "ok": true,
    "n": 0,
-   "at": "2026-12-29T02:00:27.491Z"
+   "at": "2026-12-29T02:25:23.121Z"
   }
  },
  "bites": [
@@ -72,6 +72,16 @@
     "Anglers fishing shallower lakes found crappies in 6 to 12 feet of water, often time on weedlines.",
     "Anglers that were able to get out on a little deeper water lakes found both crappies and sunfish cruising in 16 to 20 feet of water.",
     "At both locations crappies were hitting small jigging spoons, small jigs in white, wonderbread and pink, tipped with waxies or crappie minnow."
+   ]
+  },
+  {
+   "src": "fr39000200",
+   "lake": "39000200",
+   "d": "2026-11-25",
+   "by": "Guide report on Fishrapper",
+   "u": "https://fishrapper.com/fishing_report_minnesota_november_2026.html",
+   "q": [
+    "Big Traverse Bay, along the south shore of Lake of the Woods has held strong schools of walleyes and saugers throughout the fall, and all those fish have the basin set up for a great early-ice bite once things firm up."
    ]
   }
  ],
