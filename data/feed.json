@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29T00:03:48.632Z",
+ "updated": "2026-12-29T02:00:27.491Z",
  "status": {
   "youtube": {
    "ok": false,
@@ -8,17 +8,17 @@
   "mille": {
    "ok": true,
    "n": 2,
-   "at": "2026-12-29T00:03:48.632Z"
-  },
-  "detroit": {
-   "ok": false,
-   "error": "no dated reports found"
+   "at": "2026-12-29T02:00:27.491Z"
   },
   "ely": {
-   "ok": false,
+   "ok": true,
    "n": 2,
-   "at": "2026-12-28T19:50:56.053Z",
-   "error": "fetch failed"
+   "at": "2026-12-29T02:00:27.491Z"
+  },
+  "detroit": {
+   "ok": true,
+   "n": 0,
+   "at": "2026-12-29T02:00:27.491Z"
   }
  },
  "bites": [
@@ -29,7 +29,8 @@
    "by": "Fishing Mille Lacs",
    "u": "https://www.fishingmillelacs.com/ice-report/",
    "q": [
-    "Castles Resort (Dec. 28) says walleyes are on the first break in Isle Bay, 14 to 15 feet, at dawn (7:15 to 9 a.m.) and dusk (3:45 to 5:30 p.m.), with jumbo perch on the bay weedlines between, on a small gold tungsten jig."
+    "Castles Resort (Dec. 28) says walleyes are on the first break in Isle Bay, 14 to 15 feet, at dawn (7:15 to 9 a.m.) and dusk (3:45 to 5:30 p.m.), with jumbo perch on the bay weedlines between, on a small gold tungsten jig.",
+    "Beachside Resort (Dec. 28) reports 30- to 40-inch pike near Mulbys Island, perch mostly 9 to 10 inches and walleye limits morning and night."
    ]
   },
   {
@@ -51,7 +52,10 @@
    "u": "https://fishrapper.com/ice_fishing_reports_minnesota_december_2026.html",
    "q": [
     "Use 1/16oz buckshot spoons, tipped with a minnow head or a small shiners sitting under a deadstick; this lure and bait combination have been accounting for the majority of walleye caught.",
+    "Key fishing depths for walleyes have been 20 to 26 feet of water.",
+    "Anglers have been finding both in 16 to 20 feet of water, or in the deepest water in shallower lakes.",
     "Small jigs tipped with spikes or wax worms have been the ticket for anglers.",
+    "Anglers mainly have been fishing in shallow bays, weedlines or near river mouths in 6 to 12 feet of water.",
     "Suckers under a tip up, remains the most popular choice."
    ]
   },
@@ -64,8 +68,10 @@
    "q": [
     "Most anglers that caught walleyes said they saw walleye come in to jigging spoons, look, then slide over to hit the minnow on a tip up.",
     "More often than not, anglers had to let the walleye chew on that minnow for a long time before setting the hook.",
-    "At both locations crappies were hitting small jigging spoons, small jigs in white, wonderbread and pink, tipped with waxies or crappie minnow.",
-    "Northern Pike anglers reported decent fishing this last weekend while setting out a spread of tip ups."
+    "Anglers were fishing weedlines or scattered rocks in 8 to 12 feet of water.",
+    "Anglers fishing shallower lakes found crappies in 6 to 12 feet of water, often time on weedlines.",
+    "Anglers that were able to get out on a little deeper water lakes found both crappies and sunfish cruising in 16 to 20 feet of water.",
+    "At both locations crappies were hitting small jigging spoons, small jigs in white, wonderbread and pink, tipped with waxies or crappie minnow."
    ]
   }
  ],
