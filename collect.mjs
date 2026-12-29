@@ -39,7 +39,7 @@ export function parseArrowhead(html, u) {
   const t = text(html), out = [], re = /Arrowhead Outdoors Fishing Report ([A-Z][a-z]+ \d{1,2}, 20\d\d)/g;
   for (let m; (m = re.exec(t));) {
     const b = t.slice(re.lastIndex).split(/— Arrowhead Outdoors/)[0].slice(0, 3500);
-    const q = b.split(/(?<=[.!?]) (?=[A-Z])/).filter(x => BAIT.test(x) && x.length > 30 && x.length < 330).map(x => x.replace(/["”\s]+$/, '')).slice(0, 4);
+    const q = b.split(/(?<=[.!?]) (?=[A-Z])/).filter(x => (BAIT.test(x) || /\d (?:feet|ft)\b|weed ?lines?/i.test(x) && !/ice (?:now|thick)|of ice/i.test(x)) && x.length > 30 && x.length < 330).map(x => x.replace(/["”\s]+$/, '')).slice(0, 6);
     if (q.length) out.push({src: 'ely', area: 'ELY', d: when(m[1]), by: 'Arrowhead Outdoors, via Fishrapper', u, q});
   }
   return out;
@@ -54,6 +54,24 @@ async function arrowhead() {
   const out = []; let ok = 0;
   for (const f of urls) { const u = 'https://fishrapper.com/' + f; try { out.push(...parseArrowhead(await page(u), u)); ok++; } catch (e) { if (e.status !== 404) throw e; } }
   if (!ok) throw Error('monthly report page not found');
+  return out;
+}
+/* Detroit Lakes guide reports: sentences that name a lake, a fish and a depth or structure. */
+const DL = [['03038702', /\bbig floyd|\bfloyd\b/i], ['03038100', /\b(?:big|little) detroit\b|\bdetroit lake\b(?!s)/i], ['03057600', /\bbig cormorant/i], ['03035900', /\bsallie\b/i], ['03047500', /\bmelissa\b/i], ['03035700', /\bmunson\b/i], ['03057500', /\bleif\b/i], ['03028600', /\bcotton\b/i], ['03050000', /\bmaud\b/i], ['03050300', /\beunice\b/i], ['03035500', /\bsauers?\b/i]];
+export function parseDetroit(html, u, d) {
+  const by = {};
+  for (const x of text(html).split(/(?<=[.!?…]) (?=[A-Z])/)) {
+    if (x.length < 25 || x.length > 320 || !SPOT.test(x) || !/walleye|crappie|bluegill|sunfish|panfish|perch|pike|\bbite|biting/i.test(x)) continue;
+    for (const [id, re] of DL) if (re.test(x)) (by[id] ??= []).push(x);
+  }
+  return Object.entries(by).map(([lake, q]) => ({src: 'dl' + lake, lake, d, by: 'Detroit Lakes area guide report', u, q: q.slice(0, 3)}));
+}
+async function detroit() {
+  const list = await page('https://visitdetroitlakes.com/report-type/fishing/'), out = []; let n = 0;
+  const urls = [...new Set([...list.matchAll(/href="(https:\/\/visitdetroitlakes\.com\/reports\/[^"]*?-([a-z]+)-(\d{1,2})-(20\d\d)\/)"/g)].map(m => m[0]))].slice(0, 2);
+  if (!/report/i.test(list)) throw Error('report list not found');
+  for (const x of urls) { const m = x.match(/"([^"]*?-([a-z]+)-(\d{1,2})-(20\d\d)\/)"/), mo = MON.indexOf(m[2]); if (mo < 0) continue; n++; out.push(...parseDetroit(await page(m[1]), m[1], `${m[4]}-${String(mo + 1).padStart(2, '0')}-${m[3].padStart(2, '0')}`)); }
+  if (!n) throw Error('no dated reports found');
   return out;
 }
 /* YouTube, through Google's official API. 12 searches a run, 6 runs a day: under the free 100. */
@@ -76,7 +94,27 @@ async function youtube(key) {
     if (j.error) { if (out.length) break; throw Error(j.error.message.slice(0, 160)); }
     out.push(...pickVideos(j.items || [], lake));
   }
+  await addTips(out, key).catch(() => {});
   return out;
+}
+// Bait sentences from a video's own description, leaving out shopping links and promotions.
+const PROMO = /https?:|www\.|\bcode\b|discount|% ?off|affiliate|\bshop\b|\bbuy\b|sponsor|subscribe|giveaway|amazon|patreon|merch|\.com|@|#/i;
+const SPOT = /\b\d{1,2}(?: ?(?:-|–|to) ?\d{1,2})?[ -]?(?:feet|foot|ft)\b(?! of (?:ice|snow))|\b[A-Z][a-z]+ (?:Bay|Point|Reef|Bar|Island|Narrows|Flats?|Hump|Access)\b|\b(?:weed ?lines?|first break|mud flats?|basin|humps?|drop-?offs?)\b/;
+// Sentences from a description that name a place, a depth or a kind of structure. The page picks the facts out of them.
+export function spotLines(desc) {
+  return String(desc || '').split(/\n+|(?<=[.!?]) +/).map(x => x.replace(/\s+/g, ' ').trim()).filter(x => x.length > 20 && x.length < 260 && SPOT.test(x) && !PROMO.test(x)).slice(0, 4);
+}
+export function tips(desc) {
+  return String(desc || '').split(/\n+|(?<=[.!?]) +/).map(x => x.replace(/\s+/g, ' ').trim())
+    .filter(x => x.length > 25 && x.length < 260 && BAIT.test(x.replace(/\bLeech\b/g, '')) && !PROMO.test(x)).slice(0, 3);
+}
+async function addTips(videos, key) {
+  const v = videos.filter(x => x.lake), ids = [...new Set(v.map(x => x.id))];
+  for (let i = 0; i < ids.length; i += 50) {
+    const r = await fetch('https://www.googleapis.com/youtube/v3/videos?' + new URLSearchParams({part: 'snippet', id: ids.slice(i, i + 50).join()}), {headers: {'X-Goog-Api-Key': key}, signal: AbortSignal.timeout(30000)}), j = await r.json();
+    if (j.error) return;
+    for (const it of j.items || []) { const t = tips(it.snippet?.description); const sp = spotLines(it.snippet?.description); v.filter(x => x.id === it.id).forEach(x => { if (t.length) x.tips = t; if (sp.length) x.sp = sp; }); }
+  }
 }
 export function merge(old, bites, videos) {
   const B = {}, V = {};
@@ -88,9 +126,9 @@ export function merge(old, bites, videos) {
 export async function run() {
   let old = {}; try { old = JSON.parse(await readFile(OUT, 'utf8')); } catch {}
   const key = (process.env.YOUTUBE_KEY || '').trim(), status = {}, got = {};
-  const jobs = {mille: async () => parseMilleLacs(await page('https://www.fishingmillelacs.com/ice-report/')), ely: arrowhead, youtube: async () => { if (!key) throw Error('no key set'); return youtube(key); }};
+  const jobs = {mille: async () => parseMilleLacs(await page('https://www.fishingmillelacs.com/ice-report/')), ely: arrowhead, detroit, youtube: async () => { if (!key) throw Error('no key set'); return youtube(key); }};
   await Promise.all(Object.entries(jobs).map(async ([k, f]) => { try { got[k] = await f(); status[k] = {ok: true, n: got[k].length, at: new Date(NOW).toISOString()}; } catch (e) { got[k] = []; status[k] = {...old.status?.[k], ok: false, error: String(e.message)}; } }));
-  const feed = {updated: new Date(NOW).toISOString(), status, ...merge(old, [...got.mille, ...got.ely], got.youtube)};
+  const feed = {updated: new Date(NOW).toISOString(), status, ...merge(old, [...got.mille, ...got.ely, ...got.detroit], got.youtube)};
   await mkdir(new URL('./data/', import.meta.url), {recursive: true});
   await writeFile(OUT, JSON.stringify(feed, null, 1) + '\n');
   console.log(JSON.stringify(status, null, 1), feed.bites.length + ' reports, ' + feed.videos.length + ' videos');
