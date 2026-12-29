@@ -52,9 +52,36 @@ async function arrowhead() {
     urls.add(`ice_fishing_reports_minnesota_${w}.html`); urls.add(`fishing_report_minnesota_${w}.html`);
   }
   const out = []; let ok = 0;
-  for (const f of urls) { const u = 'https://fishrapper.com/' + f; try { out.push(...parseArrowhead(await page(u), u)); ok++; } catch (e) { if (e.status !== 404) throw e; } }
+  const names = await lakeNames();
+  for (const f of urls) { const u = 'https://fishrapper.com/' + f; try { const h = await page(u); out.push(...parseArrowhead(h, u), ...parseGuides(h, u, names)); ok++; } catch (e) { if (e.status !== 404) throw e; } }
   if (!ok) throw Error('monthly report page not found');
   return out;
+}
+/* Lake names from the site's own index, so a report can be matched to its lake. Shared names are skipped. */
+const BIGNAMES = [['11014700', /\b(?:lake )?winni(?:e|bigoshish)\b/i], ['11020300', /\bleech lake\b(?! (?:band|reservation|tourism|area))/i], ['04003501', /\b(?:upper )?red lake\b(?! (?:band|reservation|falls|county|river|wildlife|wma))/i], ['39000200', /\blake of the woods\b(?! (?:county|tourism))/i], ['48000200', /\bmille lacs\b(?! (?:band|county|reservation|wma))/i], ['31085700', /\bcut ?foot(?: sioux)?\b/i], ['04003000', /\bcass lake\b(?! (?:area|station))/i], ['27013300', /\blake minnetonka\b/i], ['69037800', /\blake vermilion\b/i]];
+export async function lakeNames() {
+  const h = await readFile(new URL('./index.html', import.meta.url), 'utf8'), a = h.indexOf('const DATA=') + 11, d = JSON.parse(h.slice(a, h.indexOf('};', a) + 1)), by = {}, big = new Set(BIGNAMES.map(x => x[0].slice(0, 6)));
+  for (const l of d.L) { const n = l[1].replace(/\s*\(.*\)/, ''); if (l[0].endsWith('00') && !big.has(l[0].slice(0, 6)) && /^[A-Z][\w.' -]{2,}$/.test(n)) (by[n] ??= []).push([l[0], l[5]]); }
+  const M = new Map(); for (const [n, v] of Object.entries(by)) if (v.length === 1 && v[0][1] >= 150) M.set(n, v[0][0]);
+  return M;
+}
+const CATCH = /walleye|crappie|bluegill|sunfish|sunnies|panfish|perch|\bpike\b|northerns|trout|eelpout|burbot|tullibee|whitefish/i, DOING = /\b(?:bit(?:e|ing)|catch(?:ing)?|caught|success|active|producing|keepers|limits?|slow|best|good|decent|fair)\b|\b\d{1,2}(?:-| to )?\d{0,2} ?(?:feet|foot|ft)\b/i, LAW = /regulation|news release|learn more|\bnew limit|walleye limit|\bDNR\b|may keep|season opens|enforcement action|citation|warning|violation|illegal|over ?limit|over the limit|extra line|unattended|license|closed season|investigat|seized|trap(?:ping|per)|deer/i;
+export function lakeLines(t, names) {
+  const by = {};
+  for (const x of t.split(/(?<=[.!?…]”?"?) (?=[“"]?[A-Z])/)) {
+    if (x.length < 30 || x.length > 330 || !CATCH.test(x) || !DOING.test(x) || LAW.test(x)) continue;
+    const hit = new Set(BIGNAMES.filter(k => k[1].test(x)).map(k => k[0]));
+    for (const m of x.matchAll(/\b((?:(?:Big|Little|Upper|Lower|North|South|East|West) )?[A-Z][\w'-]+(?: [A-Z][\w'-]+)?) Lake\b|\bLake ([A-Z][\w'-]+)/g)) { const id = names.get(m[1] || m[2]); if (id) hit.add(id); }
+    if (hit.size && hit.size < 3) for (const id of hit) (by[id] ??= []).push(x.replace(/^["“]|["”]$/g, ''));
+  }
+  return by;
+}
+/* Fishrapper's dated guide reports for north-central lakes. */
+export function parseGuides(html, u, names) {
+  const t = text(html), at = [...t.matchAll(/\b((?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, 20\d\d)\b/g)], out = {};
+  at.forEach((m, i) => { const d = when(m[1]), s = t.slice(m.index + m[1].length, at[i + 1]?.index ?? t.length); if (/^\s*[—-]? ?Arrowhead/.test(s) || !d) return;
+    for (const [lake, q] of Object.entries(lakeLines(s, names))) (out[lake + d] ??= {src: 'fr' + lake, lake, d, by: 'Guide report on Fishrapper', u, q: []}).q.push(...q); });
+  return Object.values(out).map(x => ({...x, q: [...new Set(x.q)].slice(0, 3)}));
 }
 /* Detroit Lakes guide reports: sentences that name a lake, a fish and a depth or structure. */
 const DL = [['03038702', /\bbig floyd|\bfloyd\b/i], ['03038100', /\b(?:big|little) detroit\b|\bdetroit lake\b(?!s)/i], ['03057600', /\bbig cormorant/i], ['03035900', /\bsallie\b/i], ['03047500', /\bmelissa\b/i], ['03035700', /\bmunson\b/i], ['03057500', /\bleif\b/i], ['03028600', /\bcotton\b/i], ['03050000', /\bmaud\b/i], ['03050300', /\beunice\b/i], ['03035500', /\bsauers?\b/i]];
