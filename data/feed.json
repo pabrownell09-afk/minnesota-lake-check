@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28T20:52:55.140Z",
+ "updated": "2026-12-29T00:03:48.632Z",
  "status": {
   "youtube": {
    "ok": false,
@@ -8,7 +8,11 @@
   "mille": {
    "ok": true,
    "n": 2,
-   "at": "2026-12-28T20:52:55.140Z"
+   "at": "2026-12-29T00:03:48.632Z"
+  },
+  "detroit": {
+   "ok": false,
+   "error": "no dated reports found"
   },
   "ely": {
    "ok": false,
