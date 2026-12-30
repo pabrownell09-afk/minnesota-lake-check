@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T16:57:06.287Z",
+ "updated": "2026-12-30T20:53:47.242Z",
  "status": {
   "youtube": {
    "ok": false,
@@ -8,7 +8,7 @@
   "mille": {
    "ok": true,
    "n": 2,
-   "at": "2026-12-30T16:57:06.287Z"
+   "at": "2026-12-30T20:53:47.242Z"
   },
   "detroit": {
    "ok": false,
@@ -17,9 +17,10 @@
    "error": "no dated reports found"
   },
   "ely": {
-   "ok": true,
+   "ok": false,
    "n": 3,
-   "at": "2026-12-30T16:57:06.287Z"
+   "at": "2026-12-30T16:57:06.287Z",
+   "error": "fetch failed"
   }
  },
  "bites": [
