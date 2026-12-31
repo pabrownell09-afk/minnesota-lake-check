@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T13:06:08.556Z",
+ "updated": "2026-12-31T15:28:36.769Z",
  "status": {
   "youtube": {
    "ok": false,
@@ -7,21 +7,52 @@
   },
   "mille": {
    "ok": true,
-   "n": 2,
-   "at": "2026-12-31T13:06:08.556Z"
+   "n": 4,
+   "at": "2026-12-31T15:28:36.769Z"
   },
   "ely": {
    "ok": true,
    "n": 3,
-   "at": "2026-12-31T13:06:08.556Z"
+   "at": "2026-12-31T15:28:36.769Z"
   },
   "detroit": {
    "ok": true,
    "n": 0,
-   "at": "2026-12-31T13:06:08.556Z"
+   "at": "2026-12-31T15:28:36.769Z"
   }
  },
  "bites": [
+  {
+   "src": "mille",
+   "lake": "48000200",
+   "d": "2026-12-31",
+   "by": "Fishing Mille Lacs",
+   "u": "https://www.fishingmillelacs.com/ice-report/",
+   "q": [
+    "Castles Resort (Dec. 31) says walleyes are on the first drop-off in Isle Bay, 14 to 18 feet, at first and last light, on a spoon tipped with a minnow head next to a deadstick with a small shiner or fathead; jumbo perch hit a small gold tungsten jig on the weed edges midday."
+   ]
+  },
+  {
+   "src": "mille",
+   "lake": "48000200",
+   "d": "2026-12-30",
+   "by": "Fishing Mille Lacs",
+   "u": "https://www.fishingmillelacs.com/ice-report/",
+   "q": [
+    "Beachside Resort (Dec. 30) reports large walleyes and 11- to 13-inch perch in 6 to 15 feet.",
+    "Lyback's Ice Fishing (Dec. 30) says early catches of nice perch and walleye, with one angler going home with two walleye and 10 perch."
+   ]
+  },
+  {
+   "src": "mille",
+   "lake": "48000200",
+   "d": "2026-12-29",
+   "by": "Fishing Mille Lacs",
+   "u": "https://www.fishingmillelacs.com/ice-report/",
+   "q": [
+    "Hawthorne's Guide Service (Dec. 29) says the bite is good until about 11 a.m., slow midday and back around 3 to 4 p.m., with natural colors by day, glow, white and gold at low light, and a gentle flutter rather than hard jigging."
+   ]
+  },
   {
    "src": "mille",
    "lake": "48000200",
@@ -29,8 +60,7 @@
    "by": "Fishing Mille Lacs",
    "u": "https://www.fishingmillelacs.com/ice-report/",
    "q": [
-    "Castles Resort (Dec. 28) says walleyes are on the first break in Isle Bay, 14 to 15 feet, at dawn (7:15 to 9 a.m.) and dusk (3:45 to 5:30 p.m.), with jumbo perch on the bay weedlines between, on a small gold tungsten jig.",
-    "Beachside Resort (Dec. 28) reports 30- to 40-inch pike near Mulbys Island, perch mostly 9 to 10 inches and walleye limits morning and night."
+    "The Mille Lacs Angler (Dec. 28) says walleyes are in 14 to 22 feet on tip-ups with shiners, deadsticks with minnows and jigs with minnow heads, and perch in 15 to 20 feet on waxies."
    ]
   },
   {
