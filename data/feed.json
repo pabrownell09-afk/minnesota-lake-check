@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T17:48:25.888Z",
+ "updated": "2026-12-31T20:51:14.774Z",
  "status": {
   "youtube": {
    "ok": false,
@@ -8,24 +8,22 @@
   "mille": {
    "ok": true,
    "n": 4,
-   "at": "2026-12-31T17:48:25.888Z"
-  },
-  "detroit": {
-   "ok": false,
-   "n": 0,
-   "at": "2026-12-31T16:58:20.534Z",
-   "error": "no dated reports found"
-  },
-  "ely": {
-   "ok": false,
-   "n": 3,
-   "at": "2026-12-31T16:58:20.534Z",
-   "error": "fetch failed"
+   "at": "2026-12-31T20:51:14.774Z"
   },
   "wisconsin": {
    "ok": true,
    "n": 0,
-   "at": "2026-12-31T17:48:25.888Z"
+   "at": "2026-12-31T20:51:14.774Z"
+  },
+  "ely": {
+   "ok": true,
+   "n": 3,
+   "at": "2026-12-31T20:51:14.774Z"
+  },
+  "detroit": {
+   "ok": true,
+   "n": 0,
+   "at": "2026-12-31T20:51:14.774Z"
   }
  },
  "bites": [
