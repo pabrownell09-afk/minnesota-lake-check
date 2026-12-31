@@ -46,6 +46,7 @@ jobs:
           sed "s|const SITE=''|const SITE='${BASE%/}/'|" index.html > _site/index.html
           cp data/feed.json _site/data/
           cp manifest.webmanifest sw.js icon-*.png _site/
+          cp -r maps _site/
       - uses: actions/upload-pages-artifact@v3
       - id: deploy
         uses: actions/deploy-pages@v4
