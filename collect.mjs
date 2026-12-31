@@ -103,10 +103,15 @@ async function detroit() {
 }
 /* YouTube, through Google's official API. 12 searches a run, 6 runs a day: under the free 100. */
 export const LAKES = [['04003501','Upper Red Lake',/\bred lake\b/i],['48000200','Mille Lacs',/mille lacs/i],['39000200','Lake of the Woods',/lake of the woods/i],['11020300','Leech Lake',/leech lake/i],['11014700','Lake Winnibigoshish',/winnibigoshish|lake winnie/i],['27013300','Lake Minnetonka',/minnetonka/i],['69037800','Lake Vermilion',/lake vermill?ion/i],['11030500','Gull Lake',/gull lake/i],['04013000','Lake Bemidji',/lake bemidji/i],['04003000','Cass Lake',/cass lake/i],['31053200','Pokegama Lake',/pokegama/i],['69069400','Rainy Lake',/rainy lake/i],['69084500','Lake Kabetogama',/kabetogama/i],['82016700','White Bear Lake',/white bear lake/i],['56024200','Otter Tail Lake',/otter ?tail lake/i],['03038100','Detroit Lake',/detroit lakes?\b/i],['21005700','Lake Carlos',/lake carlos/i],['34007900','Green Lake',/green lake/i],['49007900','Lake Alexander',/lake alexander/i],['18037200','North Long Lake',/north long lake/i]];
-const FISH = /fish|ice|walleye|crappie|bluegill|panfish|perch|pike|musk(?:y|ie)|bass|trout|eelpout|burbot/i, STATE = /minnesota|\bMN\b|mille lacs|lake of the woods/i;
+// Same rule as the page: a video must be about fishing, on ice or open water, not just name the lake.
+const FISHY=/\b(?:fish(?:ing|ed|es|erman|ermen|in)?|angl(?:er|ers|ing)|walleyes?|crappies?|bluegills?|sunfish|sunnies|panfish|perch|pike|northerns|musk(?:y|ie|ies)|largemouth|smallmouth|bass|trout|eelpout|burbot|tullibees?|saugers?|catfish|sturgeon|jig(?:s|ging)?|tip[- ]?ups?|first ice|early ice|late ice|ice report|bite report|deadstick)\b/i;
+const NOTFISH=/\b(?:real estate|for sale|listing|home tour|house tour|bass (?:guitar|boosted|drop|music)|concert|wedding|drown\w*|homicide|crash|plane|snowmobil\w*|wake ?(?:board|surf)\w*|jet ?ski|sailing|regatta|marathon|hockey|golf|city council|obituary|vlog|kayak tour|drone (?:tour|footage|video))\b/i;
+const FISHACT=/\b(?:fish(?:ing|ed|in)|angl(?:er|ers|ing)|jigging|tip[- ]?ups?|bite|biting|caught|catch(?:ing|es)?|limits?|ice report)\b/i;
+export const aboutFishing=(h,x='',by='')=>{const T=String(h),X=String(x).slice(0,400);if(/real estate|for sale|\b(?:home|house|cabin|property) tour|bass (?:guitar|boosted|drop)/i.test(T))return false;if(NOTFISH.test(T)&&!FISHACT.test(T))return false;if(FISHY.test(T))return true;return !NOTFISH.test(X)&&FISHACT.test(X)&&FISHY.test(X)&&/fish|angl|outdoor|hunt|bait|resort|guide/i.test(by+' '+T)};
+const STATE = /minnesota|\bMN\b|mille lacs|lake of the woods/i;
 export function pickVideos(items, lake) {
   return items.filter(x => /^[\w-]{11}$/.test(x.id?.videoId || '')).map(x => ({id: x.id.videoId, d: iso(Date.parse(x.snippet.publishedAt)), h: text(x.snippet.title).slice(0, 140), by: text(x.snippet.channelTitle).slice(0, 60), x: text(x.snippet.description || '')}))
-    .filter(v => FISH.test(v.h + v.x) && STATE.test(v.h + ' ' + v.x + ' ' + v.by) && (!lake || lake[2].test(v.h + ' ' + v.x)))
+    .filter(v => aboutFishing(v.h, v.x, v.by) && STATE.test(v.h + ' ' + v.x + ' ' + v.by) && (!lake || lake[2].test(v.h + ' ' + v.x)))
     .map(({x, ...v}) => { const l = lake || LAKES.find(k => k[2].test(v.h)); return l ? {...v, lake: l[0]} : v; });
 }
 async function youtube(key) {
@@ -146,7 +151,7 @@ async function addTips(videos, key) {
 export function merge(old, bites, videos) {
   const B = {}, V = {};
   for (const b of [...(old.bites || []), ...bites]) B[b.src + b.d] = b;
-  for (const v of [...(old.videos || []), ...videos]) V[v.id] = {...V[v.id], ...v};
+  for (const v of [...(old.videos || []), ...videos].filter(v => aboutFishing(v.h, [...(v.sp || []), ...(v.tips || [])].join(' '), v.by))) V[v.id] = {...V[v.id], ...v};
   const byDate = (a, b) => a.d < b.d ? 1 : -1, live = n => x => x.d && age(x.d) >= 0 && age(x.d) <= n;
   return {bites: Object.values(B).filter(live(45)).sort(byDate), videos: Object.values(V).filter(live(28)).sort(byDate).slice(0, 250)};
 }
